@@ -1,0 +1,43 @@
+services:
+  backend:
+    build: ../backend
+    env_file: ../backend/.env
+    environment:
+      - LANGUAGETOOL_URL=http://languagetool:8010
+      - OLLAMA_URL=http://ollama:11434/v1
+    volumes:
+      - models:/models
+    depends_on:
+      - languagetool
+      - ollama
+    restart: unless-stopped
+
+  languagetool:
+    image: erikvl87/languagetool
+    environment:
+      - Java_Xms=512m
+      - Java_Xmx=1g
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama
+    volumes:
+      - ollama:/root/.ollama
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - caddy_data:/data
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  models:
+  ollama:
+  caddy_data:

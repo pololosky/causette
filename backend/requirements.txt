@@ -1,0 +1,15 @@
+fastapi
+uvicorn[standard]
+python-multipart
+httpx
+openai
+pyyaml
+psutil
+pyjwt
+slowapi
+python-dotenv
+numpy
+soundfile
+faster-whisper
+kokoro
+piper-tts

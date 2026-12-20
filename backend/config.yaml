@@ -1,0 +1,19 @@
+profiles:
+  leger:        # CPU, moins de 8 Go de RAM
+    whisper_model: base
+    whisper_device: cpu
+    whisper_compute: int8
+    tts_engine: piper
+    local_llm: qwen3:1.7b
+  standard:     # CPU, 8 Go de RAM ou plus (le serveur Oracle)
+    whisper_model: small
+    whisper_device: cpu
+    whisper_compute: int8
+    tts_engine: kokoro
+    local_llm: qwen3:4b
+  puissant:     # GPU NVIDIA détecté
+    whisper_model: large-v3-turbo
+    whisper_device: cuda
+    whisper_compute: float16
+    tts_engine: kokoro
+    local_llm: qwen3:8b
