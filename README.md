@@ -4,6 +4,8 @@ Application de conversation orale et écrite pour apprendre une langue (FR ⇄ E
 Documentation de référence : [documentation-causette.md](documentation-causette.md).
 
 **Par où commencer : [ETAPES.md](ETAPES.md)** (guide pas à pas jusqu'à la mise en ligne).
+Docker en bref : [DOCKER.md](DOCKER.md).
+Idées d'amélioration (avec ce qui est déjà fait) : [IDEES.md](IDEES.md).
 
 Documentation de chaque partie (tenue à jour à chaque correction) :
 - [causette_frontend/README.md](causette_frontend/README.md) : front Next.js

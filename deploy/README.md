@@ -10,7 +10,7 @@ Le front, lui, est déployé sur Vercel (voir [../causette_frontend/README.md](.
 | Étape | Fait |
 |---|---|
 | `docker-compose.yml` et `Caddyfile` écrits | ✅ |
-| `docker compose up --build` testé en local | ❌ |
+| Back + LanguageTool testés dans Docker en local (`/health`, CORS, chat avec voix Kokoro) | ✅ |
 | VM Oracle créée, ports 80/443 ouverts | ❌ |
 | Sous-domaine DuckDNS | ❌ |
 | Back en ligne (`/health` répond en HTTPS) | ❌ |
@@ -20,12 +20,12 @@ Le front, lui, est déployé sur Vercel (voir [../causette_frontend/README.md](.
 
 | Service | Image | Rôle | Exposé sur Internet |
 |---|---|---|---|
-| `caddy` | `caddy:2` | HTTPS automatique, reverse proxy (WebSockets inclus) | 80, 443 |
+| `caddy` | `caddy:2` | HTTPS automatique, reverse proxy (réponses en streaming transmises au fil de l'eau : `flush_interval -1`) | 80, 443 |
 | `backend` | construit depuis `../backend` | FastAPI | non (port 8000 interne) |
 | `languagetool` | `erikvl87/languagetool` | grammaire | non |
 | `ollama` | `ollama/ollama` | LLM de secours | non |
 
-Volumes : `models` (cache Whisper/Kokoro, `HF_HOME=/models`), `ollama` (modèles), `caddy_data` (certificats).
+Volumes : `models` (cache Whisper/Kokoro, `HF_HOME=/models`, voix Piper dans `/models/piper`), `ollama` (modèles), `caddy_data` (certificats).
 
 ## Avant le premier lancement
 
@@ -61,11 +61,18 @@ Si la mémoire sature : baisser `Java_Xmx`, passer à `qwen3:1.7b`, ou `PROFILE=
 
 ## Problèmes connus / à vérifier
 
+- Première construction de l'image : 5 à 10 min. Attendre `deploy-backend  Built` ; sinon `docker images` ne montre pas `deploy-backend` et rien ne démarre.
+- Le conteneur ne réutilise pas les modèles déjà téléchargés sur le PC : premier message 1 à 2 min, ensuite gardés dans le volume `models`.
+
 - Le backend n'expose pas de port en local : pour l'appeler sans Caddy, ajouter temporairement `ports: ["8000:8000"]`.
 - Images ARM : `erikvl87/languagetool` et `ollama/ollama` existent en arm64 ; à confirmer pour les dépendances Python du back au premier build.
+- Streaming à vérifier une fois en ligne : la réponse écrite doit apparaître mot à mot (et non d'un bloc). Sinon, un proxy met les réponses en tampon : ne pas ajouter de compression (`encode`) sur ces routes dans le `Caddyfile`.
 
 ## Journal des corrections
 
 | Date | Changement |
 |---|---|
 | 2026-12-17 | Création de `docker-compose.yml` et `Caddyfile` à partir de la documentation. |
+| 2026-12-20 | `PIPER_VOICES_DIR=/models/piper` : les voix Piper téléchargées restent dans le volume `models`. Le `Dockerfile` du back installe PyTorch depuis l'index CPU (évite la version CUDA de plusieurs Go sur x86). |
+| 2026-12-21 | Test local de l'étape 6 : l'image `deploy-backend` n'avait pas été construite (construction interrompue ou échouée), donc aucun back ne tournait. Reconstruite (~5 min) et vérifiée : `/health`, CORS pour `localhost:3000`, `/api/chat` avec voix (Groq + Kokoro). Premier message ~80 s (modèles retéléchargés dans le volume). |
+| 2026-12-24 | `Caddyfile` : `flush_interval -1` pour les nouvelles routes en streaming (`/api/chat/stream`, `/api/voice/stream`). Caddy le fait déjà pour les réponses sans taille connue : rendu explicite. |

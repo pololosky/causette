@@ -2,13 +2,17 @@ import type { Correction } from "@/lib/api";
 
 export default function CorrectionCard({ c }: { c: Correction }) {
   return (
-    <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-700 dark:bg-amber-950">
-      <p>
-        <span className="text-red-600 line-through">{c.original}</span>
-        {" → "}
-        <span className="font-semibold text-green-700 dark:text-green-400">{c.corrected}</span>
+    <div className="card border-l-[3px] border-l-accent px-3.5 py-2.5 text-sm">
+      <p className="flex flex-wrap items-center gap-x-1.5">
+        {/* Le mot fautif reste lisible (contraste 7:1, barré d'un trait corail) : l'apprenant doit pouvoir relire son erreur */}
+        <span className="wrong text-muted">{c.original}</span>
+        <span aria-hidden className="text-accent">
+          →
+        </span>
+        <span className="sr-only">devient</span>
+        <span className="mark font-semibold">{c.corrected}</span>
       </p>
-      <p className="mt-1 text-zinc-700 dark:text-zinc-300">{c.explanation}</p>
+      <p className="mt-1 leading-relaxed text-muted">{c.explanation}</p>
     </div>
   );
 }

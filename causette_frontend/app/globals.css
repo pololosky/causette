@@ -1,26 +1,236 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * Thème Causette « Atelier » : papier chaud, grands panneaux beige, cartes blanches à filet fin,
+ * texte quasi noir, boutons noirs, petites touches pastel, bleu Causette en accent.
+ *
+ * Deux thèmes, clair et sombre, choisis par l'attribut data-theme de <html> (posé avant le premier
+ * affichage par le script de layout.tsx : choix enregistré, sinon réglage du système).
+ * Les composants n'utilisent que les noms de rôle (bg-card, text-ink…) : ils suivent le thème seuls.
+ * Contrastes mesurés sur le fond et sur les cartes de chaque thème.
+ */
+:root,
+[data-theme="light"] {
+  color-scheme: light; /* barres de défilement et contrôles natifs clairs */
+  --paper: #f9f6f2; /* fond de page */
+  --panel: #f4eee5; /* grands panneaux beige, survols */
+  --card: #ffffff; /* cartes, bulles de Causette, fenêtres */
+  --ink: #141414; /* texte principal, boutons noirs : 18:1 */
+  --ink-hover: #2b2b2b; /* survol des boutons noirs */
+  --on-ink: #ffffff; /* texte posé sur un fond ink (boutons, bulles de l'utilisateur) */
+  --muted: #4e4d4c; /* texte secondaire : 7,6:1 */
+  --line: #e7e7e7; /* filet des cartes */
+  --line-strong: #a1a1a1; /* filet au survol, bouton secondaire, cases vides */
+  --primary: #2f5bea; /* bleu Causette : micro, icônes, cases cochées (blanc dessus : 5,5:1) */
+  --primary-strong: #1f44c4; /* texte bleu : 7,4:1 */
+  --primary-muted: #d5defc;
+  --primary-soft: #eef2ff;
+  --marker: #ffe58a; /* surlignage jaune (texte on-marker dessus) */
+  --marker-soft: #fff6cc;
+  --accent: #d64226; /* faute barrée, compteur (blanc dessus : 4,5:1) */
+  --accent-strong: #b8321a; /* texte corail : 5,9:1 */
+  --accent-soft: #fde8e3;
+  --good: #17784f; /* réussite, texte : 5,3:1 */
+  --good-soft: #dcf2e5;
 }
 
+/* Sombre : brun-noir chaud plutôt que noir pur, cartes un cran plus claires que le fond.
+   Les boutons « noirs » deviennent clairs (texte foncé dessus), le bleu est éclairci. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #141312;
+  --panel: #1d1b19;
+  --card: #22201e;
+  --ink: #f2eee8; /* 16:1 sur le fond */
+  --ink-hover: #ffffff;
+  --on-ink: #141414;
+  --muted: #b0aaa1; /* 6,9:1 sur les cartes */
+  --line: #34312d;
+  --line-strong: #615c56;
+  --primary: #5b7fff; /* icône blanche dessus : 3,5:1 (éléments non textuels) */
+  --primary-strong: #a3b8ff; /* texte bleu : 8,2:1 */
+  --primary-muted: #2a3566;
+  --primary-soft: #1b2140;
+  --marker: #f0cf5e;
+  --marker-soft: #352e19;
+  --accent: #d64226; /* même corail : le compteur garde son texte blanc lisible */
+  --accent-strong: #ff9b85;
+  --accent-soft: #3a1f1a;
+  --good: #5cd49b;
+  --good-soft: #16301f;
+}
+
+:root {
+  --background: var(--paper);
+  --foreground: var(--ink);
+}
+
+/* Couleurs par rôle : les composants utilisent ces noms (bg-primary, text-muted…), jamais une teinte. */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --font-sans: var(--font-body), system-ui, sans-serif; /* Figtree */
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-paper: var(--paper);
+  --color-panel: var(--panel);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-ink-hover: var(--ink-hover);
+  --color-on-ink: var(--on-ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-primary: var(--primary);
+  --color-primary-strong: var(--primary-strong);
+  --color-primary-muted: var(--primary-muted);
+  --color-primary-soft: var(--primary-soft);
+  --color-marker: var(--marker);
+  --color-marker-soft: var(--marker-soft);
+  --color-on-marker: #141414; /* texte sur le surlignage jaune, dans les deux thèmes */
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+  --color-good: var(--good);
+  --color-good-soft: var(--good-soft);
 }
 
 body {
-  background: var(--background);
+  background: var(--color-paper);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-body), system-ui, sans-serif;
+  /* Téléphones à encoche (viewport-fit=cover) : rien sous l'encoche en mode paysage */
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+/* Focus clavier : contour noir net. Couche base : un composant peut le remplacer
+   (outline-none + autre repère visible, comme le champ du mode écrit). */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  /* Titre : semi-gras, lettres légèrement serrées */
+  .headline {
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+
+  /* Carte blanche à filet fin, sans ombre */
+  .card {
+    background: var(--color-card);
+    border: 1px solid var(--color-line);
+    border-radius: 12px;
+  }
+  /* Carte cliquable : seul le filet se renforce au survol (pas d'ombre) */
+  .card-hover {
+    transition: border-color 150ms ease-out;
+  }
+  @media (hover: hover) {
+    .card-hover:hover {
+      border-color: var(--color-line-strong);
+    }
+  }
+
+  /* Pastille d'icône neutre : filet fin, fond papier */
+  .tile {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border: 1px solid var(--color-line);
+    border-radius: 8px;
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  /* Ombre des éléments posés par-dessus (fenêtres, panneaux, notifications) */
+  .lifted {
+    box-shadow: 0 12px 32px rgb(20 20 20 / 0.1);
+  }
+  [data-theme="dark"] .lifted {
+    box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
+    outline: 1px solid var(--color-line); /* en sombre, l'ombre se voit peu : un filet détache le panneau */
+  }
+
+  /* Boutons : coins arrondis à 8 px, 44 px de haut */
+  .btn {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 8px;
+    padding: 0 1.25rem;
+    font-weight: 600;
+    transition: background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out;
+  }
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+  .btn-dark {
+    background: var(--color-ink);
+    color: var(--color-on-ink);
+  }
+  .btn-dark:not(:disabled):hover {
+    background: var(--color-ink-hover);
+  }
+  .btn-outline {
+    border: 1px solid var(--color-line-strong);
+    background: var(--color-card);
+    color: var(--color-ink);
+  }
+  .btn-outline:not(:disabled):hover {
+    border-color: var(--color-ink);
+  }
+  .btn-quiet {
+    color: var(--color-ink);
+  }
+  .btn-quiet:not(:disabled):hover {
+    background: var(--color-panel);
+  }
+
+  /* Correction surlignée en jaune */
+  .mark {
+    background: var(--color-marker);
+    padding: 0 0.15em;
+    border-radius: 2px;
+    color: var(--color-on-marker);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  /* Faute barrée en corail (trait droit : la faute reste lisible) */
+  .wrong {
+    text-decoration: line-through var(--color-accent);
+    text-decoration-thickness: 1.5px;
+  }
+}
+
+/* Couches de l'orbe : rotation continue, vitesse pilotée par --orb-speed. */
+@keyframes orb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.orb-layer {
+  animation: orb-spin var(--orb-speed, 12s) linear infinite;
+  will-change: transform; /* rotation gérée par le compositeur, sans repeindre la page */
+}
+
+.orb-layer-reverse {
+  animation: orb-spin var(--orb-speed, 12s) linear infinite reverse;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orb-layer,
+  .orb-layer-reverse {
+    animation: none;
+  }
 }

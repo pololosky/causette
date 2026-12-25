@@ -11,5 +11,9 @@ python-dotenv
 numpy
 soundfile
 faster-whisper
+# av 19 removed the metadata_errors option used by faster-whisper 1.2.1 (TypeError on transcription)
+av>=11,<19
+# torch 2.16 removed torch.jit.script, still used by curated-transformers (pulled by kokoro -> misaki[en])
+torch>=2.4,<2.16
 kokoro
 piper-tts

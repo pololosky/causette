@@ -5,6 +5,7 @@ services:
     environment:
       - LANGUAGETOOL_URL=http://languagetool:8010
       - OLLAMA_URL=http://ollama:11434/v1
+      - PIPER_VOICES_DIR=/models/piper   # voix Piper gardées dans le volume
     volumes:
       - models:/models
     depends_on:
